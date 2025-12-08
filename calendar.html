@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <title>Closetory - 주간 코디 캘린더</title>
     <style>
+        #weekStyleText {
+        white-space: pre-line;
+        }
+
         * { box-sizing: border-box; }
         body {
             margin: 0;
@@ -194,7 +198,7 @@
             pointer-events: auto;
         }
 
-        /* ===== 메인 컨텐츠 래퍼 ===== */
+        /* ===== 메인 컨텐츠 ===== */
         .clo-main-outer {
             padding-top: 96px;
         }
@@ -204,15 +208,11 @@
             padding: 0 24px 40px;
         }
 
-        /* 상단 타이틀 */
-        .calendar-header {
-            margin-bottom: 24px;
-        }
+        /* 타이틀 */
         .calendar-header h1 {
             margin: 0;
             font-size: 32px;
             font-weight: 900;
-            letter-spacing: -0.5px;
         }
         .calendar-header p {
             margin: 6px 0 0;
@@ -220,7 +220,7 @@
             color: #6b7280;
         }
 
-        /* 카테고리 탭 (계절 선택 스타일) */
+        /* 카테고리 탭 */
         .category-tabs {
             margin-top: 16px;
             display: flex;
@@ -235,17 +235,33 @@
             font-size: 13px;
             cursor: pointer;
             color: #4b5563;
-            transition: background .15s, box-shadow .15s, color .15s, border-color .15s;
-        }
-        .category-tab:hover {
-            background: #e5e7eb;
         }
         .category-tab.active {
-            background: #ffffff;
+            background: #fff;
             color: #111827;
             border-color: #111827;
             font-weight: 600;
             box-shadow: 0 4px 10px rgba(15,23,42,0.06);
+        }
+
+        /* ===== 자동 배치 버튼 (현재 미사용 스타일) ===== */
+        .auto-fill-btn {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto 20px;
+            display: block;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 999px;
+            background: #111827;
+            color: #f9fafb;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+        }
+        .auto-fill-btn:hover {
+            background: #020617;
         }
 
         /* ===== 주간 슬라이더 ===== */
@@ -259,12 +275,12 @@
         .week-track {
             display: flex;
             gap: 18px;
-            will-change: transform;
             transition: transform .35s ease;
         }
 
+        /* 요일 카드 */
         .day-card {
-            flex: 0 0 calc((100% - 2 * 18px) / 3); /* 화면에 3일 보이도록 */
+            flex: 0 0 calc((100% - 2 * 18px) / 3);
             background: #ffffff;
             border-radius: 16px;
             padding: 16px;
@@ -272,30 +288,48 @@
             display: flex;
             flex-direction: column;
             gap: 10px;
+            cursor: pointer;
+            position: relative;
         }
+
+        /* 오늘 강조 (현재는 sortDaysByToday로 오늘이 첫 카드로 오게 처리) */
+        .day-card.today {
+            border: 2px solid #facc15;
+            box-shadow: 0 0 0 3px rgba(250,204,21,0.3);
+        }
+        .day-today-badge {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            background: #facc15;
+            color: #111;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
         .day-title {
             font-size: 15px;
             font-weight: 700;
         }
-        .day-photos-wrap {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
+
+        /* 전신 이미지 대응 확대 박스 */
         .day-img {
             width: 100%;
-            height: 140px;
-            background: #e5e7eb;
-            border-radius: 12px;
-            background-size: cover;
+            height: 240px;
+            background: #eef0f4;
+            border-radius: 14px;
+            background-size: contain;
             background-position: center;
             background-repeat: no-repeat;
         }
+
         .day-desc {
             font-size: 13px;
             color: #6b7280;
-            line-height: 1.4;
         }
+
         .heart-btn {
             font-size: 16px;
             cursor: pointer;
@@ -306,15 +340,16 @@
             color: #ef4444;
         }
 
+        /* 슬라이드 버튼 */
         .week-slide-btn {
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
-            width: 32px;
-            height: 32px;
+            width: 36px;
+            height: 36px;
             border-radius: 999px;
             border: none;
-            background: rgba(15,23,42,0.7);
+            background: rgba(15,23,42,0.75);
             color: #f9fafb;
             cursor: pointer;
             display: flex;
@@ -322,21 +357,140 @@
             justify-content: center;
             font-size: 18px;
             z-index: 10;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
         }
-        .week-slide-btn:hover:not(:disabled) {
-            background: rgba(15,23,42,0.9);
+
+        .week-slide-btn.prev {
+            left: -16px;
+        }
+
+        .week-slide-btn.next {
+            right: -16px;
+        }
+
+        .week-slide-btn:hover {
+            background: rgba(15,23,42,0.90);
         }
         .week-slide-btn:disabled {
-            opacity: 0.35;
+            opacity: 0.3;
             cursor: default;
         }
-        .week-slide-btn.prev { left: -16px; }
-        .week-slide-btn.next { right: -16px; }
+
+        /* ===== 상세 모달 ===== */
+        .cal-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15,23,42,0.4);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+        .cal-modal-backdrop.show {
+            display: flex;
+        }
+
+        .cal-modal {
+            background: #fff;
+            width: 520px;
+            max-width: 92vw;
+            max-height: 90vh;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.22);
+        }
+
+        .cal-modal-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cal-modal-header h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        .cal-modal-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #9ca3af;
+        }
+
+        .cal-modal-image {
+            width: 100%;
+            height: 340px;
+            background:#eef0f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .cal-modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .cal-modal-body {
+            padding: 16px 20px 22px;
+            font-size: 14px;
+            color: #4b5563;
+            overflow-y: auto;
+        }
+        .cal-modal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .cal-tag {
+            background:#e8efff;
+            padding:4px 10px;
+            font-size:11px;
+            border-radius:999px;
+            color:#374151;
+        }
+        .cal-modal-like-btn {
+            width:100%;
+            margin-top:18px;
+            padding:10px;
+            border:none;
+            border-radius:999px;
+            background:#111827;
+            color:white;
+            cursor:pointer;
+            font-weight:600;
+        }
+        .cal-modal-like-btn.fav {
+            background:#b91c1c;
+        }
+
+        /* 분석 박스 */
+        .week-style-analysis {
+            margin-top: 34px;
+            background:#ffffff;
+            box-shadow:0 10px 24px rgba(15,23,42,0.06);
+            border-radius:16px;
+            padding:22px 24px;
+        }
+        .week-style-analysis h2 {
+            margin:0;
+            font-size:20px;
+            font-weight:800;
+        }
+        .week-style-analysis p {
+            margin-top:8px;
+            font-size:14px;
+            color:#6b7280;
+        }
 
         /* 반응형 */
         @media (max-width: 960px) {
-            .clo-top-inner { padding: 0 16px; }
-            .clo-main-wrap { padding: 0 16px 28px; }
             .day-card { flex: 0 0 80%; }
             .week-slide-btn.prev { left: 4px; }
             .week-slide-btn.next { right: 4px; }
@@ -376,11 +530,13 @@
                 <div class="clo-logo-sub">옷장에서 꺼내는 작은 행복</div>
             </div>
         </div>
+
         <div class="clo-top-right">
             <form class="clo-search-form" onsubmit="return false;">
                 <span class="clo-search-icon">🔍</span>
                 <input class="clo-search-input" type="text" placeholder="코디, 아이템 검색">
             </form>
+
             <span class="clo-user-status" id="userStatus"></span>
             <button class="clo-top-btn" id="loginBtn">로그인</button>
             <button class="clo-top-btn" id="signupBtn">회원가입</button>
@@ -393,12 +549,13 @@
 <!-- 메인 -->
 <div class="clo-main-outer">
     <main class="clo-main-wrap">
+
         <!-- 제목 -->
         <section class="calendar-header">
             <h1>주간 코디 캘린더</h1>
             <p>카테고리를 선택해서 오늘을 기준으로 1주일 코디를 확인해보세요.</p>
 
-            <!-- 카테고리 탭 (텍스트는 자유롭게 수정 가능, data-category 값만 유지) -->
+            <!-- 카테고리 탭 -->
             <div class="category-tabs" id="categoryTabs">
                 <button class="category-tab active" data-category="daily">데일리</button>
                 <button class="category-tab" data-category="date">데이트</button>
@@ -410,82 +567,94 @@
         <!-- 주간 슬라이더 -->
         <section class="calendar-slider">
             <button class="week-slide-btn prev" id="weekPrevBtn">‹</button>
+
             <div class="week-viewport">
                 <div class="week-track" id="weekTrack">
+
                     <!-- 월요일 -->
                     <article class="day-card" data-day-index="0">
                         <div class="day-title">월요일</div>
-                        <div class="day-photos-wrap">
-                            <div class="day-img"><!-- 월요일 이미지 --></div>
-                        </div>
+                        <div class="day-img"></div>
                         <div class="day-desc">월요일 코디입니다.</div>
-                        <span class="heart-btn">♡</span>
                     </article>
 
                     <!-- 화요일 -->
                     <article class="day-card" data-day-index="1">
                         <div class="day-title">화요일</div>
-                        <div class="day-photos-wrap">
-                            <div class="day-img"><!-- 화요일 이미지 --></div>
-                        </div>
+                        <div class="day-img"></div>
                         <div class="day-desc">화요일 코디입니다.</div>
-                        <span class="heart-btn">♡</span>
                     </article>
 
                     <!-- 수요일 -->
                     <article class="day-card" data-day-index="2">
                         <div class="day-title">수요일</div>
-                        <div class="day-photos-wrap">
-                            <div class="day-img"><!-- 수요일 이미지 --></div>
-                        </div>
+                        <div class="day-img"></div>
                         <div class="day-desc">수요일 코디입니다.</div>
-                        <span class="heart-btn">♡</span>
                     </article>
 
                     <!-- 목요일 -->
                     <article class="day-card" data-day-index="3">
                         <div class="day-title">목요일</div>
-                        <div class="day-photos-wrap">
-                            <div class="day-img"><!-- 목요일 이미지 --></div>
-                        </div>
+                        <div class="day-img"></div>
                         <div class="day-desc">목요일 코디입니다.</div>
-                        <span class="heart-btn">♡</span>
                     </article>
 
                     <!-- 금요일 -->
                     <article class="day-card" data-day-index="4">
                         <div class="day-title">금요일</div>
-                        <div class="day-photos-wrap">
-                            <div class="day-img"><!-- 금요일 이미지 --></div>
-                        </div>
+                        <div class="day-img"></div>
                         <div class="day-desc">금요일 코디입니다.</div>
-                        <span class="heart-btn">♡</span>
                     </article>
 
                     <!-- 토요일 -->
                     <article class="day-card" data-day-index="5">
                         <div class="day-title">토요일</div>
-                        <div class="day-photos-wrap">
-                            <div class="day-img"><!-- 토요일 이미지 --></div>
-                        </div>
+                        <div class="day-img"></div>
                         <div class="day-desc">토요일 코디입니다.</div>
-                        <span class="heart-btn">♡</span>
                     </article>
 
                     <!-- 일요일 -->
                     <article class="day-card" data-day-index="6">
                         <div class="day-title">일요일</div>
-                        <div class="day-photos-wrap">
-                            <div class="day-img"><!-- 일요일 이미지 --></div>
-                        </div>
+                        <div class="day-img"></div>
                         <div class="day-desc">일요일 코디입니다.</div>
-                        <span class="heart-btn">♡</span>
                     </article>
+
                 </div>
             </div>
+
             <button class="week-slide-btn next" id="weekNextBtn">›</button>
         </section>
+
+        <!-- 이번 주 스타일 분석 -->
+        <section class="week-style-analysis">
+            <h2>이번 주 스타일 분석</h2>
+            <p id="weekStyleText">
+                이번 주 코디 분석 중...
+            </p>
+        </section>
     </main>
+</div>
+
+<!-- 상세 모달 -->
+<div class="cal-modal-backdrop" id="calModalBackdrop">
+    <div class="cal-modal" id="calModal">
+        <div class="cal-modal-header">
+            <h2 id="calModalTitle">코디 제목</h2>
+            <button class="cal-modal-close" id="calModalClose">×</button>
+        </div>
+
+        <div class="cal-modal-image">
+            <img id="calModalImg" src="" alt="">
+        </div>
+
+        <div class="cal-modal-body">
+            <div class="cal-modal-tags" id="calModalTags"></div>
+            <p id="calModalDesc"></p>
+
+            <button id="calModalLikeBtn" class="cal-modal-like-btn">♡ 나만의 옷장에 담기</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -502,7 +671,7 @@
         bodyEl.classList.remove('clo-sidebar-open');
     });
 
-    /* ===== 로그인 / 회원가입 / 마이페이지 / 로그아웃 ===== */
+    /* ===== 로그인 상태 처리 ===== */
     const loginBtn   = document.getElementById('loginBtn');
     const signupBtn  = document.getElementById('signupBtn');
     const logoutBtn  = document.getElementById('logoutBtn');
@@ -526,6 +695,8 @@
             logoutBtn.style.display  = 'none';
         }
     }
+    checkAuthState();
+
     if (loginBtn)  loginBtn.addEventListener('click', () => location.href = 'login.html');
     if (signupBtn) signupBtn.addEventListener('click', () => location.href = 'signup.html');
     if (mypageBtn) mypageBtn.addEventListener('click', () => location.href = 'mypage.html');
@@ -535,141 +706,311 @@
         alert('로그아웃 되었습니다.');
         location.href = 'index.html';
     });
-    checkAuthState();
 
-    /* ===== 하트(찜) 토글 ===== */
-    document.querySelectorAll('.heart-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            btn.classList.toggle('active');
-            btn.textContent = btn.classList.contains('active') ? '❤' : '♡';
+    /* ==========================================================
+       1) 찜 데이터 (closet.html / ranking.html 완전 동일 구조)
+    ========================================================== */
+    const FAVORITES_KEY = 'closetoryFavorites';
+
+    function loadFavorites() {
+        try {
+            return JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveFavorites(list) {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+    }
+
+    function isFavorite(id) {
+        return loadFavorites().some(it => String(it.id) === String(id));
+    }
+
+    /* ==========================================================
+       2) 상세모달 연동
+    ========================================================== */
+    const calModalBackdrop = document.getElementById('calModalBackdrop');
+    const calModal         = document.getElementById('calModal');
+    const calModalClose    = document.getElementById('calModalClose');
+    const calModalImg      = document.getElementById('calModalImg');
+    const calModalTitle    = document.getElementById('calModalTitle');
+    const calModalTags     = document.getElementById('calModalTags');
+    const calModalDesc     = document.getElementById('calModalDesc');
+    const calModalLikeBtn  = document.getElementById('calModalLikeBtn');
+
+    let currentModalItem = null;
+
+    function openCalModal(item) {
+        currentModalItem = item;
+
+        calModalTitle.textContent = item.title || "코디 정보";
+        calModalImg.src = item.imageUrl || "";
+        calModalImg.alt = item.title || "";
+
+        calModalTags.innerHTML = "";
+        (item.tags || []).forEach(t => {
+            const span = document.createElement('span');
+            span.className = "cal-tag";
+            span.textContent = t;
+            calModalTags.appendChild(span);
         });
+
+        calModalDesc.textContent = item.desc || "코디 설명이 아직 없습니다.";
+
+        // 찜 버튼 상태
+        if (isFavorite(item.id)) {
+            calModalLikeBtn.textContent = "❤ 찜 해제";
+        } else {
+            calModalLikeBtn.textContent = "♡ 나만의 옷장에 담기";
+        }
+
+        calModalBackdrop.classList.add("show");
+    }
+
+    calModalClose.addEventListener('click', () => {
+        calModalBackdrop.classList.remove('show');
+    });
+    calModalBackdrop.addEventListener('click', e => {
+        if (e.target === calModalBackdrop) {
+            calModalBackdrop.classList.remove('show');
+        }
     });
 
-    /* ===== 카테고리별 1주일(월~일) 이미지 설정 ===== */
-    /*
-        ▼ 카테고리별로 7장(월~일 순서) 이미지 경로만 채워주면 됨
-           파일명은 프로젝트에 올린 이름으로 수정해서 사용하면 돼!
-           필요 없거나 아직 없는 칸은 빈 문자열("")로 두면 회색 박스로 표시됨.
-    */
-    const CATEGORY_IMAGE_PATHS = {
-        daily: [
-            'images/daily_mon.jpg', // 0: 월요일
-            'images/daily_tue.jpg', // 1: 화요일
-            'images/daily_wed.jpg', // 2: 수요일
-            'images/daily_thu.jpg', // 3: 목요일
-            'images/daily_fri.jpg', // 4: 금요일
-            'images/daily_sat.jpg', // 5: 토요일
-            'images/daily_sun.jpg'  // 6: 일요일
-        ],
-        date: [
-            'images/date_mon.jpg',
-            'images/date_tue.jpg',
-            'images/date_wed.jpg',
-            'images/date_thu.jpg',
-            'images/date_fri.jpg',
-            'images/date_sat.jpg',
-            'images/date_sun.jpg'
-        ],
-        campus: [
-            'images/campus_mon.jpg',
-            'images/campus_tue.jpg',
-            'images/campus_wed.jpg',
-            'images/campus_thu.jpg',
-            'images/campus_fri.jpg',
-            'images/campus_sat.jpg',
-            'images/campus_sun.jpg'
-        ],
-        travel: [
-            'images/travel_mon.jpg',
-            'images/travel_tue.jpg',
-            'images/travel_wed.jpg',
-            'images/travel_thu.jpg',
-            'images/travel_fri.jpg',
-            'images/travel_sat.jpg',
-            'images/travel_sun.jpg'
-        ]
-    };
+    /* ===== 상세 모달 찜기능 ===== */
+    calModalLikeBtn.addEventListener('click', () => {
+        if (!currentModalItem) return;
+
+        const favs = loadFavorites();
+        const exist = favs.find(f => f.id === currentModalItem.id);
+
+        if (exist) {
+            // 해제
+            const newList = favs.filter(f => f.id !== currentModalItem.id);
+            saveFavorites(newList);
+            calModalLikeBtn.textContent = "♡ 나만의 옷장에 담기";
+            alert("찜 해제했습니다.");
+        } else {
+            favs.push({
+                ...currentModalItem,
+                isFavorite: true,
+                createdAt: Date.now()
+            });
+            saveFavorites(favs);
+            calModalLikeBtn.textContent = "❤ 찜 해제";
+            alert("나만의 옷장에 담았습니다!");
+        }
+    });
+
+    /* ==========================================================
+       3) 주간 코디 자동 추천 (상황별 코디 연동)
+       - situation.html 카드들을 데이터 풀로 사용
+       - (카테고리 + 날짜) 단위로 한 번 배정된 코디는 그대로 유지
+       - 같은 주(월~일) 안에서는 가능한 한 겹치지 않게
+    ========================================================== */
+
+    const SITUATION_STORAGE_KEY = "closetorySituationItems";
+    const CALENDAR_ASSIGN_KEY   = "closetoryCalendarAssignments";
+
+    let SITUATION_ITEMS = [];
+
+    // 상황별 코디 풀 불러오기
+    function loadSituationItems() {
+        if (SITUATION_ITEMS.length) return SITUATION_ITEMS;
+
+        try {
+            const raw = localStorage.getItem(SITUATION_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(parsed)) {
+                SITUATION_ITEMS = parsed;
+            } else {
+                SITUATION_ITEMS = [];
+            }
+        } catch (e) {
+            console.error("상황별 코디 불러오기 실패", e);
+            SITUATION_ITEMS = [];
+        }
+        return SITUATION_ITEMS;
+    }
+
+    // 날짜별 배정 정보 관리
+    function loadCalendarAssignments() {
+        try {
+            const raw = localStorage.getItem(CALENDAR_ASSIGN_KEY);
+            const obj = raw ? JSON.parse(raw) : {};
+            return obj && typeof obj === "object" ? obj : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveCalendarAssignments(map) {
+        localStorage.setItem(CALENDAR_ASSIGN_KEY, JSON.stringify(map));
+    }
+
+    // 월~일 인덱스(0~6)를 실제 날짜(YYYY-MM-DD) 문자열로
+    function getDateStringForDayIndex(dayIdx) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const jsDay = today.getDay();                 // 0=일 ~ 6=토
+        const mondayBasedToday = getMondayBasedIndex(jsDay);
+
+        const diff = dayIdx - mondayBasedToday;
+        const target = new Date(today);
+        target.setDate(today.getDate() + diff);
+
+        const y = target.getFullYear();
+        const m = String(target.getMonth() + 1).padStart(2, "0");
+        const d = String(target.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+    }
+
+    // 캘린더 카테고리 → situation data-type 매핑
+    function getTypesForCategory(categoryKey) {
+        switch (categoryKey) {
+            case "date":
+                return ["date"];               // 데이트룩만
+            case "campus":
+                return ["office", "gym"];      // 캠퍼스 느낌 = 출근/헬스
+            case "travel":
+                return ["travel", "camping"];  // 여행 / 캠핑
+            case "daily":
+            default:
+                return null; // 전체 사용
+        }
+    }
+
+    // 카테고리에 맞는 상황 코디 풀
+    function getPoolForCategory(categoryKey) {
+        const all = loadSituationItems();
+        const types = getTypesForCategory(categoryKey);
+        if (!types) return all;
+        return all.filter(it => types.includes(it.type));
+    }
 
     const weekdayLabels = ['월요일','화요일','수요일','목요일','금요일','토요일','일요일'];
-
-    const categoryTabs = document.querySelectorAll('.category-tab');
     let activeCategory = 'daily';
+    const categoryTabs = document.querySelectorAll('.category-tab');
 
     function applyCategory(categoryKey) {
         activeCategory = categoryKey;
-        const imageList = CATEGORY_IMAGE_PATHS[categoryKey] || [];
+
         const activeTabEl = document.querySelector(`.category-tab[data-category="${categoryKey}"]`);
         const categoryName = activeTabEl ? activeTabEl.textContent.trim() : '';
 
+        const pool = getPoolForCategory(categoryKey);
+        const assignments = loadCalendarAssignments();
+
+        // 같은 (카테고리 + 한 주) 안에서 겹치지 않도록 관리
+        const usedIdsThisWeek = new Set();
+
         document.querySelectorAll('.day-card').forEach(card => {
-            const dayIndex = Number(card.dataset.dayIndex); // 0=월 ~ 6=일
+            const dayIdx = Number(card.dataset.dayIndex);
             const imgEl = card.querySelector('.day-img');
             const descEl = card.querySelector('.day-desc');
-            const path = imageList[dayIndex] || '';
 
-            if (imgEl) {
-                if (path) {
-                    imgEl.style.backgroundImage = `url('${path}')`;
+            const weekdayName = weekdayLabels[dayIdx];
+            const dateStr = getDateStringForDayIndex(dayIdx);
+            const assignKey = `${categoryKey}:${dateStr}`;
+
+            // 1) 이미 저장된 코디 있으면 그대로 사용 (기존 추천 유지)
+            let assignedId = assignments[assignKey];
+            let item = assignedId && pool.find(it => it.id === assignedId);
+
+            // 2) 없거나, 풀에서 사라졌으면 새로 추천
+            if (!item) {
+                let candidates = pool.filter(it => !usedIdsThisWeek.has(it.id));
+
+                // 풀보다 요일이 많을 경우: 중복 허용 위해 초기화
+                if (!candidates.length) {
+                    candidates = pool.slice();
+                    usedIdsThisWeek.clear();
+                }
+
+                if (candidates.length) {
+                    item = candidates[Math.floor(Math.random() * candidates.length)];
+                    assignments[assignKey] = item.id;
                 } else {
-                    imgEl.style.backgroundImage = 'none';
+                    item = null;
                 }
             }
-            if (descEl) {
-                const weekdayName = weekdayLabels[dayIndex] || '';
-                if (categoryName) {
-                    descEl.textContent = `${categoryName} · ${weekdayName} 코디`;
-                } else {
-                    descEl.textContent = `${weekdayName} 코디`;
-                }
+
+            if (item) {
+                usedIdsThisWeek.add(item.id);
+
+                // 카드에 현재 배정 정보 기록
+                card.dataset.itemId = item.id;
+                card.dataset.date = dateStr;
+                card.dataset.category = categoryKey;
+
+                imgEl.style.backgroundImage = `url('${item.img}')`;
+                descEl.textContent = `${item.title || categoryName} · ${weekdayName}`;
+            } else {
+                // 상황 코디 데이터가 없을 때 기본 텍스트
+                card.dataset.itemId = "";
+                card.dataset.date = dateStr;
+                card.dataset.category = categoryKey;
+
+                imgEl.style.backgroundImage = 'none';
+                descEl.textContent = `${categoryName} · ${weekdayName} 코디`;
             }
         });
+
+        saveCalendarAssignments(assignments);
     }
 
+    // 카테고리 탭 클릭 시 재배정 + 스타일 분석
     categoryTabs.forEach(tab => {
         tab.addEventListener('click', () => {
             const category = tab.dataset.category;
             categoryTabs.forEach(t => t.classList.toggle('active', t === tab));
             resetToTodayWindow();
             applyCategory(category);
+            analyzeWeekStyle();
         });
     });
 
-    /* ===== 주간 슬라이더 (3개씩 보기, 오늘이 첫 카드) ===== */
-    const weekTrack   = document.getElementById('weekTrack');
+    /* ==========================================================
+       4) 슬라이더 — 3개씩 보이게 / 오늘이 맨 앞
+    ========================================================== */
+
+    const weekTrack = document.getElementById('weekTrack');
     const weekPrevBtn = document.getElementById('weekPrevBtn');
     const weekNextBtn = document.getElementById('weekNextBtn');
 
     let dayCards = Array.from(weekTrack.children);
     const VISIBLE_COUNT = 3;
-    const GAP = 18; // CSS gap과 동일
-
-    let slideIndex = 0; // 현재 왼쪽 카드의 인덱스
+    const GAP = 18;
+    let slideIndex = 0;
     let cardStep = 0;
     let maxIndex = Math.max(0, dayCards.length - VISIBLE_COUNT);
 
-    // JS getDay() 0=일,1=월,...6=토 → 월=0, 화=1,... 일=6 변환
+    // JS getDay(): 0=일 ~ 6=토
     function getMondayBasedIndex(jsDay) {
-        return (jsDay + 6) % 7;
+        return (jsDay + 6) % 7; // 월=0 ~ 일=6
     }
 
-    // 오늘 요일을 기준으로 카드 순서를 회전 (오늘이 맨 앞)
+    // 오늘이 첫 카드가 되도록 주간 배열 재배치
     function sortDaysByToday() {
         const today = new Date();
-        const jsDay = today.getDay(); // 0=일 ~ 6=토
-        const mondayBasedToday = getMondayBasedIndex(jsDay); // 0=월 ~ 6=일
+        const jsDay = today.getDay();       // 0~6
+        const mondayBasedToday = getMondayBasedIndex(jsDay);
 
         dayCards = Array.from(weekTrack.children);
+
         const sorted = dayCards.slice().sort((a, b) => {
-            const aIndex = Number(a.dataset.dayIndex); // 0=월 ~ 6=일
-            const bIndex = Number(b.dataset.dayIndex);
-            const aOffset = (aIndex - mondayBasedToday + 7) % 7;
-            const bOffset = (bIndex - mondayBasedToday + 7) % 7;
-            return aOffset - bOffset;
+            const aIdx = Number(a.dataset.dayIndex);
+            const bIdx = Number(b.dataset.dayIndex);
+            const aOff = (aIdx - mondayBasedToday + 7) % 7;
+            const bOff = (bIdx - mondayBasedToday + 7) % 7;
+            return aOff - bOff;
         });
 
-        sorted.forEach(card => weekTrack.appendChild(card));
+        sorted.forEach(c => weekTrack.appendChild(c));
         dayCards = sorted;
-        slideIndex = 0; // 회전 후 오늘이 맨 앞이므로 0에서 시작
+        slideIndex = 0;
         updateMetrics();
     }
 
@@ -678,13 +1019,11 @@
     }
 
     function updateNavButtons() {
-        if (!weekPrevBtn || !weekNextBtn) return;
         recalcMaxIndex();
         weekPrevBtn.disabled = (slideIndex <= 0);
         weekNextBtn.disabled = (slideIndex >= maxIndex);
     }
 
-    // 카드 폭 계산 및 현재 인덱스로 이동 (리사이즈 대응)
     function updateMetrics() {
         if (!dayCards.length) return;
         const first = dayCards[0];
@@ -693,6 +1032,7 @@
 
         weekTrack.style.transition = 'none';
         weekTrack.style.transform = `translateX(-${slideIndex * cardStep}px)`;
+
         requestAnimationFrame(() => {
             weekTrack.style.transition = 'transform .35s ease';
         });
@@ -700,9 +1040,7 @@
         updateNavButtons();
     }
 
-    // 슬라이드 이동 (하루씩 이동, 끝에서는 멈춤)
     function goToSlide(idx) {
-        if (cardStep === 0) return;
         recalcMaxIndex();
         slideIndex = Math.min(Math.max(idx, 0), maxIndex);
         weekTrack.style.transform = `translateX(-${slideIndex * cardStep}px)`;
@@ -710,29 +1048,100 @@
     }
 
     function resetToTodayWindow() {
-        slideIndex = 0;
-        if (cardStep !== 0) {
-            goToSlide(0);
-        }
+        goToSlide(0);
     }
 
-    if (weekPrevBtn) {
-        weekPrevBtn.addEventListener('click', () => {
-            goToSlide(slideIndex - 1);
+    weekPrevBtn.addEventListener('click', () => goToSlide(slideIndex - 1));
+    weekNextBtn.addEventListener('click', () => goToSlide(slideIndex + 1));
+
+    /* ==========================================================
+       5) “하루 카드 클릭 → 상세 모달 띄우기”
+    ========================================================== */
+
+    document.querySelectorAll('.day-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const day = Number(card.dataset.dayIndex);
+            const weekday = weekdayLabels[day];
+            const categoryTitle = document.querySelector('.category-tab.active').textContent.trim();
+
+            const itemId  = card.dataset.itemId;
+            const dateStr = card.dataset.date;
+
+            const pool = getPoolForCategory(activeCategory);
+            const baseItem = itemId ? pool.find(it => it.id === itemId) : null;
+
+            const item = baseItem ? {
+                id: baseItem.id,
+                title: baseItem.title || `${weekday} (${categoryTitle}) 코디`,
+                desc:  baseItem.desc  || `${categoryTitle} · ${weekday} 코디입니다.`,
+                tags:  (baseItem.tags && baseItem.tags.length)
+                        ? baseItem.tags
+                        : [categoryTitle, weekday],
+                imageUrl: baseItem.img
+            } : {
+                id: `${activeCategory}-${day}`,
+                title: `${weekday} (${categoryTitle}) 코디`,
+                desc: `${categoryTitle} · ${weekday} 코디입니다.`,
+                tags: [categoryTitle, weekday],
+                imageUrl: ""
+            };
+
+            item.date = dateStr;
+
+            openCalModal(item);
         });
-    }
-    if (weekNextBtn) {
-        weekNextBtn.addEventListener('click', () => {
-            goToSlide(slideIndex + 1);
-        });
+    });
+
+    /* ==========================================================
+       6) 이번 주 스타일 분석 자동 생성
+    ========================================================== */
+    function analyzeWeekStyle() {
+    let result = "";
+
+    if (activeCategory === "daily") {
+        result =
+            "이번 주 데일리 코디는 전체적으로 차분하고 안정적인 무드가 돋보여요.\n" +
+            "기본 아이템을 활용해 누구나 쉽게 소화할 수 있는 조합으로 구성되어 있습니다.\n" +
+            "과한 포인트 없이도 깔끔하게 떨어지는 실루엣이 일상 속 활용도를 높여줘요.\n" +
+            "편안함과 실용성을 모두 챙긴 데일리 스타일입니다.";
     }
 
+    else if (activeCategory === "date") {
+        result =
+            "이번 주 데이트 코디는 전체적으로 부드럽고 세련된 분위기가 강조돼요.\n" +
+            "톤온톤 또는 은은한 포인트 아이템으로 과하지 않은 매력을 살렸습니다.\n" +
+            "깔끔한 실루엣과 정돈된 컬러감이 좋은 인상을 주는 데 도움을 줘요.\n" +
+            "자연스러우면서도 신경 쓴 듯한 데이트 스타일입니다.";
+    }
+
+    else if (activeCategory === "campus") {
+        result =
+            "이번 주 캠퍼스 코디는 편안함과 활동성을 중심으로 구성되어 있어요.\n" +
+            "맨투맨, 데님 등 캐주얼 아이템을 자연스럽게 매치해 가벼운 무드를 만들어줍니다.\n" +
+            "과한 디테일 없이도 실용적이며 오래 입어도 부담 없는 스타일이에요.\n" +
+            "활발한 캠퍼스 라이프에 잘 어울리는 편안한 조합입니다.";
+    }
+
+    else if (activeCategory === "travel") {
+        result =
+            "이번 주 여행 코디는 움직임이 편한 실용적인 스타일을 중심으로 구성되어 있어요.\n" +
+            "가벼운 아우터와 기본 아이템을 활용해 다양한 상황에서도 자연스럽게 어울립니다.\n" +
+            "편안하면서도 사진에 잘 담기는 컬러 조합이 돋보여요.\n" +
+            "활동성과 스타일을 모두 챙긴 여행용 코디입니다.";
+    }
+
+    document.getElementById("weekStyleText").textContent = result;
+}
+
+    /* ==========================================================
+       초기 실행
+    ========================================================== */
     window.addEventListener('load', () => {
-        sortDaysByToday();   // 오늘이 첫 카드가 되도록 정렬 (예: 목요일이면 (목·금·토)부터)
-        applyCategory(activeCategory); // 기본 카테고리(데일리) 이미지 세팅
+        sortDaysByToday();
+        applyCategory(activeCategory);
+        analyzeWeekStyle();
     });
     window.addEventListener('resize', updateMetrics);
 </script>
-
 </body>
 </html>
