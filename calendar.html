@@ -140,7 +140,7 @@
             flex-direction: column;
             gap: 24px;
             transform: translateX(-100%);
-            transition: transform .25s ease-out;
+            transition: transform .25s	DECLARE;
             z-index: 60;
         }
         body.clo-sidebar-open .clo-sidebar {
@@ -849,6 +849,11 @@
         localStorage.setItem(CALENDAR_ASSIGN_KEY, JSON.stringify(map));
     }
 
+    // JS getDay(): 0=일 ~ 6=토 → 월=0 ~ 일=6
+    function getMondayBasedIndex(jsDay) {
+        return (jsDay + 6) % 7;
+    }
+
     // 월~일 인덱스(0~6)를 실제 날짜(YYYY-MM-DD) 문자열로
     function getDateStringForDayIndex(dayIdx) {
         const today = new Date();
@@ -987,11 +992,6 @@
     let cardStep = 0;
     let maxIndex = Math.max(0, dayCards.length - VISIBLE_COUNT);
 
-    // JS getDay(): 0=일 ~ 6=토
-    function getMondayBasedIndex(jsDay) {
-        return (jsDay + 6) % 7; // 월=0 ~ 일=6
-    }
-
     // 오늘이 첫 카드가 되도록 주간 배열 재배치
     function sortDaysByToday() {
         const today = new Date();
@@ -1056,6 +1056,7 @@
 
     /* ==========================================================
        5) “하루 카드 클릭 → 상세 모달 띄우기”
+       ★ 여기에서 style / recommend까지 함께 넘겨줌
     ========================================================== */
 
     document.querySelectorAll('.day-card').forEach(card => {
@@ -1070,6 +1071,7 @@
             const pool = getPoolForCategory(activeCategory);
             const baseItem = itemId ? pool.find(it => it.id === itemId) : null;
 
+            // ★ 스타일/추천도 함께 담도록 수정
             const item = baseItem ? {
                 id: baseItem.id,
                 title: baseItem.title || `${weekday} (${categoryTitle}) 코디`,
@@ -1077,13 +1079,17 @@
                 tags:  (baseItem.tags && baseItem.tags.length)
                         ? baseItem.tags
                         : [categoryTitle, weekday],
-                imageUrl: baseItem.img
+                imageUrl: baseItem.img,
+                style: baseItem.style || "",
+                recommend: baseItem.recommend || ""
             } : {
                 id: `${activeCategory}-${day}`,
                 title: `${weekday} (${categoryTitle}) 코디`,
                 desc: `${categoryTitle} · ${weekday} 코디입니다.`,
                 tags: [categoryTitle, weekday],
-                imageUrl: ""
+                imageUrl: "",
+                style: "",
+                recommend: ""
             };
 
             item.date = dateStr;
@@ -1096,42 +1102,42 @@
        6) 이번 주 스타일 분석 자동 생성
     ========================================================== */
     function analyzeWeekStyle() {
-    let result = "";
+        let result = "";
 
-    if (activeCategory === "daily") {
-        result =
-            "이번 주 데일리 코디는 전체적으로 차분하고 안정적인 무드가 돋보여요.\n" +
-            "기본 아이템을 활용해 누구나 쉽게 소화할 수 있는 조합으로 구성되어 있습니다.\n" +
-            "과한 포인트 없이도 깔끔하게 떨어지는 실루엣이 일상 속 활용도를 높여줘요.\n" +
-            "편안함과 실용성을 모두 챙긴 데일리 스타일입니다.";
+        if (activeCategory === "daily") {
+            result =
+                "이번 주 데일리 코디는 전체적으로 차분하고 안정적인 무드가 돋보여요.\n" +
+                "기본 아이템을 활용해 누구나 쉽게 소화할 수 있는 조합으로 구성되어 있습니다.\n" +
+                "과한 포인트 없이도 깔끔하게 떨어지는 실루엣이 일상 속 활용도를 높여줘요.\n" +
+                "편안함과 실용성을 모두 챙긴 데일리 스타일입니다.";
+        }
+
+        else if (activeCategory === "date") {
+            result =
+                "이번 주 데이트 코디는 전체적으로 부드럽고 세련된 분위기가 강조돼요.\n" +
+                "톤온톤 또는 은은한 포인트 아이템으로 과하지 않은 매력을 살렸습니다.\n" +
+                "깔끔한 실루엣과 정돈된 컬러감이 좋은 인상을 주는 데 도움을 줘요.\n" +
+                "자연스러우면서도 신경 쓴 듯한 데이트 스타일입니다.";
+        }
+
+        else if (activeCategory === "campus") {
+            result =
+                "이번 주 캠퍼스 코디는 편안함과 활동성을 중심으로 구성되어 있어요.\n" +
+                "맨투맨, 데님 등 캐주얼 아이템을 자연스럽게 매치해 가벼운 무드를 만들어줍니다.\n" +
+                "과한 디테일 없이도 실용적이며 오래 입어도 부담 없는 스타일이에요.\n" +
+                "활발한 캠퍼스 라이프에 잘 어울리는 편안한 조합입니다.";
+        }
+
+        else if (activeCategory === "travel") {
+            result =
+                "이번 주 여행 코디는 움직임이 편한 실용적인 스타일을 중심으로 구성되어 있어요.\n" +
+                "가벼운 아우터와 기본 아이템을 활용해 다양한 상황에서도 자연스럽게 어울립니다.\n" +
+                "편안하면서도 사진에 잘 담기는 컬러 조합이 돋보여요.\n" +
+                "활동성과 스타일을 모두 챙긴 여행용 코디입니다.";
+        }
+
+        document.getElementById("weekStyleText").textContent = result;
     }
-
-    else if (activeCategory === "date") {
-        result =
-            "이번 주 데이트 코디는 전체적으로 부드럽고 세련된 분위기가 강조돼요.\n" +
-            "톤온톤 또는 은은한 포인트 아이템으로 과하지 않은 매력을 살렸습니다.\n" +
-            "깔끔한 실루엣과 정돈된 컬러감이 좋은 인상을 주는 데 도움을 줘요.\n" +
-            "자연스러우면서도 신경 쓴 듯한 데이트 스타일입니다.";
-    }
-
-    else if (activeCategory === "campus") {
-        result =
-            "이번 주 캠퍼스 코디는 편안함과 활동성을 중심으로 구성되어 있어요.\n" +
-            "맨투맨, 데님 등 캐주얼 아이템을 자연스럽게 매치해 가벼운 무드를 만들어줍니다.\n" +
-            "과한 디테일 없이도 실용적이며 오래 입어도 부담 없는 스타일이에요.\n" +
-            "활발한 캠퍼스 라이프에 잘 어울리는 편안한 조합입니다.";
-    }
-
-    else if (activeCategory === "travel") {
-        result =
-            "이번 주 여행 코디는 움직임이 편한 실용적인 스타일을 중심으로 구성되어 있어요.\n" +
-            "가벼운 아우터와 기본 아이템을 활용해 다양한 상황에서도 자연스럽게 어울립니다.\n" +
-            "편안하면서도 사진에 잘 담기는 컬러 조합이 돋보여요.\n" +
-            "활동성과 스타일을 모두 챙긴 여행용 코디입니다.";
-    }
-
-    document.getElementById("weekStyleText").textContent = result;
-}
 
     /* ==========================================================
        초기 실행
@@ -1140,6 +1146,7 @@
         sortDaysByToday();
         applyCategory(activeCategory);
         analyzeWeekStyle();
+        updateMetrics();
     });
     window.addEventListener('resize', updateMetrics);
 </script>

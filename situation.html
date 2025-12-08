@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>Closetory - 상황별 코디 추천</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Noto Sans KR", system-ui, sans-serif;
+            background: #f5f7fb;
+            color: #111827;
+        }
+
+        /* ===== 상단 헤더 ===== */
+        .clo-topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 72px;
+            background: #ffffff;
+            box-shadow: 0 6px 20px rgba(15,23,42,0.06);
+            z-index: 50;
+        }
+        .clo-top-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            height: 100%;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .clo-top-left { display: flex; align-items: center; gap: 14px; }
+        .clo-hamburger {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            border: none;
+            background: #111827;
+            color: #fff;
+            cursor: pointer;
+        }
+        .clo-logo-main { font-size: 22px; font-weight: 900; }
+        .clo-logo-sub { font-size: 11px; color: #9ca3af; }
+
+        .clo-search-form {
+            display: flex;
+            align-items: center;
+            background: #f3f4f6;
+            border-radius: 999px;
+            padding: 6px 12px;
+            min-width: 260px;
+        }
+        .clo-search-input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 13px;
+            width: 100%;
+        }
+
+        /* 로그인 UI */
+        .clo-top-right { display: flex; align-items: center; gap: 10px; }
+        .clo-user-label { font-size: 12px; }
+        .clo-top-btn {
+            height: 36px;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            background: #ffffff;
+            padding: 0 14px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .clo-top-btn.primary {
+            background: #111827;
+            color: #fff;
+            border-color: #111827;
+        }
+
+        /* ===== 사이드바 ===== */
+        .clo-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 230px;
+            background: #111827;
+            color: #e5e7eb;
+            padding: 24px 20px;
+            transform: translateX(-100%);
+            transition: .25s;
+            z-index: 60;
+        }
+        body.clo-sidebar-open .clo-sidebar { transform: translateX(0); }
+
+        .clo-menu-list { list-style: none; padding: 0; margin: 20px 0; }
+        .clo-menu-list li {
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .clo-menu-list li:hover { background: #1f2937; }
+        .clo-menu-list li.clo-active {
+            background: #fbbf24;
+            color: #111827;
+            font-weight: 700;
+        }
+
+        /* ===== 메인 ===== */
+        .clo-main-outer { padding-top: 96px; }
+        .clo-main-wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 24px 40px;
+        }
+
+        .page-header h1 { margin: 0; font-size: 30px; font-weight: 900; }
+        .page-header p { margin: 8px 0 0; color: #6b7280; }
+
+        /* 필터 */
+        .situation-filter { margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .filter-btn {
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: #111827;
+            color: #fff;
+        }
+
+        /* 카드 */
+        .situation-grid {
+            margin-top: 24px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+        .situation-card {
+            background: #fff;
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: 0 10px 24px rgba(15,23,42,0.06);
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        /* ✅ 카드 썸네일: 캐릭터 작게 중앙 배치 */
+.situation-thumb {
+    width: 100%;
+    height: 220px;                 /* 카드 높이 */
+    border-radius: 14px;
+    background: #e5e7eb;           /* 회색 배경 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.situation-thumb img {
+    width: auto;                   /* ⭐ 가로 고정 X */
+    height: 190px;                 /* ⭐ 캐릭터 크기 조절 핵심 */
+    object-fit: contain;           /* 잘림 방지 */
+    image-rendering: pixelated;    /* 픽셀 캐릭터 선명 */
+}
+
+
+        .situation-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .tag {
+            background: #eef2ff;
+            padding: 3px 7px;
+            border-radius: 999px;
+            font-size: 11px;
+            color: #3730a3;
+        }
+        .situation-title { font-weight: 700; margin-top: 6px; }
+
+        .like-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        /* ✅ 찜 활성 스타일 */
+        .situation-card.liked .heart { color: #f97316; }
+        .situation-card.liked .label { color: #f97316; font-weight: 700; }
+
+        /* ★ 모달 */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal-box {
+    background: #fff;
+    display: flex;
+    gap: 36px;
+    padding: 36px 40px;
+    width: auto;
+    max-width: 900px;
+    border-radius: 22px;
+}
+
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(.95); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-img {
+    width: 380px;          /* ✅ 너무 크지 않게 고정 */
+    height: 480px;         /* ✅ 카드 비율 유지 */
+    object-fit: contain;  /* ✅ 잘림 없이 전체가 보이게 */
+    border-radius: 16px;
+    background: #f3f4f6;  /* ✅ 흐린 배경으로 여백 자연스럽게 */
+    padding: 18px;        /* ✅ 카드 안쪽 여백 */
+}
+
+        .modal-desc {
+            width: 35%;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        .modal-close {
+            position: absolute;
+            top: 24px;
+            right: 36px;
+            font-size: 32px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        /* ✅ 모달 내부 찜하기 버튼 */
+.modal-like-btn {
+    margin-top: 18px;
+    background: #111827;
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    width: 100%;
+}
+
+.modal-guide {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+}
+
+    </style>
+</head>
+
+<body>
+<nav class="clo-sidebar">
+    <ul class="clo-menu-list">
+        <li onclick="location.href='closet.html'">나만의 옷장</li>
+        <li onclick="location.href='color.html'">코디 색감 추천</li>
+        <li class="clo-active">상황별 코디 추천</li>
+        <li onclick="location.href='calendar.html'">주간 코디 캘린더</li>
+        <li onclick="location.href='ranking.html'">인기 코디 랭킹</li>
+    </ul>
+</nav>
+
+<header class="clo-topbar">
+    <div class="clo-top-inner">
+
+        <!-- 왼쪽 -->
+        <div class="clo-top-left">
+            <button class="clo-hamburger" onclick="toggleSidebar()">☰</button>
+            <a href="index.html" style="text-decoration:none;color:inherit;">
+                <div class="clo-logo-main">Closetory</div>
+                <div class="clo-logo-sub">옷장에서 꺼내는 작은 행복</div>
+            </a>
+        </div>
+
+        <!-- ✅ 오른쪽 (검색 + 로그인) -->
+        <div class="clo-top-right">
+
+            <!-- ✅ 기존 검색창 여기로 이동됨 -->
+            <form class="clo-search-form">
+                <span>🔍</span>
+                <input class="clo-search-input" placeholder="코디, 아이템 검색">
+            </form>
+
+            <div id="cloAuthLoggedOut">
+                <button class="clo-top-btn" onclick="location.href='login.html'">로그인</button>
+                <button class="clo-top-btn" onclick="location.href='signup.html'">회원가입</button>
+            </div>
+
+            <div id="cloAuthLoggedIn" style="display:none;align-items:center;gap:8px;">
+            <span class="clo-user-label">
+                <strong id="cloUserName"></strong> 님
+            </span>
+                <button class="clo-top-btn" onclick="location.href='mypage.html'">마이페이지</button>
+                <button class="clo-top-btn primary" id="cloLogoutBtn">로그아웃</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="clo-main-outer">
+    <main class="clo-main-wrap">
+
+        <section class="page-header">
+            <h1>상황별 코디 추천</h1>
+            <p>결혼식, 면접, 데이트 등 다양한 상황에 맞는 코디 추천을 받아보세요.</p>
+        </section>
+
+        <div class="situation-filter" id="filterArea">
+            <button class="filter-btn active" data-type="all">전체</button>
+            <button class="filter-btn" data-type="wedding">결혼식</button>
+            <button class="filter-btn" data-type="interview">면접</button>
+            <button class="filter-btn" data-type="date">데이트</button>
+            <button class="filter-btn" data-type="office">출근</button>
+            <button class="filter-btn" data-type="travel">여행</button>
+            <button class="filter-btn" data-type="camping">캠핑</button>
+            <button class="filter-btn" data-type="gym">헬스장</button>
+        </div>
+
+        <section class="situation-grid" id="situationGrid">
+            <!-- 1 -->
+            <article class="situation-card"
+                     data-type="wedding"
+                     data-img="images/marry1.png"
+                     data-desc="올블랙 수트에 톤다운된 이너로 시크한 느낌을 강조한 코디예요. 디테일을 최소화해 미니멀하면서도 세련된 무드가 돋보여요."
+                     data-style="전체적으로 블랙으로 통일해 실루엣과 분위기에 집중하는 미니멀 스타일이에요."
+                     data-reco ="실버 액세서리나 시계를 가볍게 더해주면 단조로움을 줄이고 고급스러운 포인트가 돼요.">
+
+
+                <div class="situation-thumb">
+                    <img src="images/marry1.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">하객룩</span>
+                    <span class="tag">포멀</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">톤다운 블랙 하객 코디</div>
+                <p>블랙 자켓과 슬랙스로 단정함을 강조한 하객 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 결혼식 하객룩 추가 1 -->
+            <article class="situation-card"
+                     data-type="wedding"
+                     data-img="images/marry3.png"
+                     data-desc="카멜 컬러 수트에 화이트 스니커즈를 매치해 감도 있는 시티 데이트룩을 완성했어요. 커피 컵 소품 덕분에 여유로운 분위기가 더 돋보여요."
+                     data-style="셋업 수트와 스니커즈 조합으로 클래식함과 캐주얼함이 자연스럽게 섞여 있어 활용도가 높아요"
+                     data-reco ="로퍼를 신으면 포멀함이 더해지고, 티셔츠 이너로 바꾸면 가벼운 데일리 수트룩이 돼요.">
+                <div class="situation-thumb">
+                    <img src="images/marry3.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">하객룩</span>
+                    <span class="tag">세련됨</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">네이비 클래식 하객룩</div>
+                <p>네이비 계열의 아우터와 블랙 이너 조합으로 차분하고 따뜻한 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 결혼식 하객룩 추가 2 -->
+            <article class="situation-card" data-type="wedding"
+                     data-img="images/marry.2.png"
+                     data-desc="그레이 수트에 블랙 셔츠와 타이를 더해 단단하고 차분한 분위기를 연출한 출근룩이에요. 톤다운된 조합이 성숙한 무드를 보여줘요."
+                    data-style="그레이·블랙 모노톤 구성의 정석 클래식 수트 스타일이라 격식 있는 자리에 적합해요."
+                    data-reco ="화이트 셔츠로 교체하면 더 포멀하고, 포켓치프를 추가하면 세련된 포인트가 돼요.">
+                <div class="situation-thumb">
+                    <img src="images/marry.2.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">하객룩</span>
+                    <span class="tag">포멀</span>
+                    <span class="tag">그레이</span>
+                </div>
+                <div class="situation-title">그레이 포멀 하객 정장</div>
+                <p>격식 있는 자리에 가장 무난한 그레이 클래식 하객 수트.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 결혼식 하객룩 컬러 추가 1 : 올리브 그린 -->
+            <article class="situation-card" data-type="wedding"
+                     data-img="images/marry4.png"
+                     data-desc="브라운 재킷과 블랙 티셔츠, 데님 팬츠 조합으로 깔끔한 세미캐주얼 무드를 연출한 코디예요. 선글라스와 로퍼 덕분에 자연스럽게 멋이 살아나는 데이트룩이에요."
+                data-style="재킷과 데님을 매치한 기본 세미캐주얼 조합으로, 상의는 모노톤·하의는 블루 톤이라 안정적인 컬러 밸런스를 보여줘요."
+                data-reco ="셔츠로만 바꿔 입으면 좀 더 포멀하며, 화이트 스니커즈를 신으면 더 가벼운 데일리룩으로 연출돼요.">
+                <div class="situation-thumb">
+                    <img src="images/marry4.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">하객룩</span>
+                    <span class="tag">트렌디</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">아이보리 하객 수트</div>
+                <p>아이보리 톤 아우터로 개성을 살린 트렌디한 하객 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 결혼식 하객룩 컬러 추가 2 : 버건디 -->
+            <article class="situation-card" data-type="wedding"
+                     data-img="images/marry5.png"
+                     data-desc="부드러운 브라운 아우터를 메인 컬러로 사용해 따뜻하고 안정적인 무드를 강조한 하객 코디."
+                data-style="재킷으로 포인트를 주면서도 편안한 티셔츠·데님 조합으로 실용적인 데일리룩이에요."
+                data-reco ="로퍼와 매치하면 세미포멀하게, 이너를 아이보리로 바꾸면 전체 톤이 더 부드러워져요.">
+                <div class="situation-thumb">
+                    <img src="images/marry5.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">하객룩</span>
+                    <span class="tag">고급미</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">브라운 포인트 하객룩</div>
+                <p>브라운 아우터를 메인 컬러로 사용해 포인트를 준 고급스러운 하객 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 결혼식 하객룩 컬러 추가 3 : 더스티 블루 -->
+            <article class="situation-card" data-type="wedding"
+                     data-img="images/marry6.png"
+                     data-desc="더스티 블루 셔츠와 블랙 슈즈로 부드러운 색감의 하객 코디."
+                data-style="정석적인 셔츠·타이·자켓 조합에 베이지 팬츠로 무게감을 줄인 조화로운 오피스 스타일이에요."
+                data-reco ="시계나 벨트로 포인트를 주면 깔끔하며, 타이를 빼면 캐주얼한 업무 후 약속룩으로 자연스럽게 전환돼요.">
+                <div class="situation-thumb">
+                    <img src="images/marry6.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">하객룩</span>
+                    <span class="tag">유니크</span>
+                    <span class="tag">블루</span>
+                </div>
+                <div class="situation-title">더스티 블루 하객 셔츠</div>
+                <p>파스텔 느낌의 블루 셔츠로 색다른 분위기의 하객 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- 2 -->
+            <article class="situation-card" data-type="interview"
+                     data-img="images/interview1.png"
+                     data-desc="차콜 그레이 수트와 체크 타이 조합으로 클래식한 비즈니스 룩을 완성했어요. 브라운 체크 패턴이 은은한 포인트가 돼요."
+                data-style="차콜 그레이는 포멀함이 강한 컬러로, 체크 타이를 사용해 단조로움을 줄인 정석 오피스 스타일이에요."
+                data-reco ="화이트 포켓치프를 넣으면 격식이 살아나고, 구두 컬러를 브라운으로 바꾸면 부드러운 느낌이 더해져요.">
+                <div class="situation-thumb">
+                    <img src="images/interview1.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">비즈니스</span>
+                    <span class="tag">정장</span>
+                    <span class="tag">그레이</span>
+                </div>
+                <div class="situation-title">깔끔한 면접 정장 코디</div>
+                <p>블랙 자켓과 화이트 셔츠로 신뢰감을 주는 면접룩.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 면접룩 2 -->
+            <article class="situation-card" data-type="interview"
+                     data-img="images/interview2.png"
+                     data-desc="베이지 톤 수트와 화이트 이너로 밝고 부드러운 무드가 강조된 심플 데일리룩이에요. 화이트 스니커즈로 캐주얼함을 더했어요."
+                data-style="톤온톤 베이지 조합으로 은은하고 가벼운 인상이 특징이에요."
+                data-reco ="이너를 브라운으로 바꾸면 더 세련되고, 신발을 로퍼로 바꾸면 세미포멀 분위기가 나요.">
+                <div class="situation-thumb">
+                    <img src="images/interview2.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">면접</span>
+                    <span class="tag">신뢰감</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">신뢰감 중심 네이비 면접 수트</div>
+                <p>첫인상에서 안정감과 프로페셔널함을 동시에 주는 면접 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 면접룩 3 -->
+            <article class="situation-card" data-type="interview"
+                     data-img="images/interview3.png"
+                     data-desc="그레이 수트에 블랙 이너를 매치해 모던하고 도시적인 포멀룩을 완성했어요. 차분하면서도 세련된 느낌이 돋보여요."
+                data-style="그레이와 블랙 조합은 선명한 대비로 세련된 분위기를 만들어주는 베이직 포멀 스타일이에요."
+                data-reco ="넥타이를 더하면 비즈니스 느낌이 강화되고, 신발을 더 클래식한 로퍼로 바꾸면 완성도가 올라가요.">
+                <div class="situation-thumb">
+                    <img src="images/interview3.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">면접</span>
+                    <span class="tag">단정함</span>
+                    <span class="tag">그레이</span>
+                </div>
+                <div class="situation-title">성실한 인상의 그레이 면접 정장</div>
+                <p>과하지 않으면서도 신중한 이미지를 주는 정석 면접룩.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 면접룩 추가 1 : 블랙 정장 -->
+            <article class="situation-card" data-type="interview"
+                     data-img="images/interview4.png"
+                     data-desc="올블랙 수트와 이너로 세련되고 시크한 무드를 완성한 코디예요. 군더더기 없는 실루엣이 깔끔한 인상을 줘요."
+                     data-style="블랙 톤을 전체적으로 통일해 실루엣과 분위기에 집중한 미니멀 스타일이에요."
+                     data-reco ="실버 액세서리로 포인트를 주면 밸런스가 좋아지고, 블랙 셔츠 대신 그레이를 넣으면 깊이감이 생겨요.">
+                <div class="situation-thumb">
+                    <img src="images/interview4.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">면접</span>
+                    <span class="tag">포멀</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">클래식 올블랙 면접 정장</div>
+                <p>가장 포멀한 올블랙 정장으로 신뢰감을 극대화한 면접룩.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 면접룩 추가 2 : 브라운 정장 -->
+            <article class="situation-card" data-type="interview"
+                     data-img="images/interview5.png"
+                     data-desc="다크브라운 수트와 아이보리 이너 조합으로 고급스럽고 부드러운 분위기를 만든 클래식 코디예요. 밝은 스니커즈로 편안함을 더했어요."
+                data-style="브라운 계열 셋업은 따뜻하고 안정적인 인상을 주는 클래식 스타일이에요."
+                data-reco ="셔츠를 레이어드하면 격식 있는 자리에도 잘 맞고, 가죽 구두를 선택하면 더 포멀해져요.">
+                <div class="situation-thumb">
+                    <img src="images/interview5.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">면접</span>
+                    <span class="tag">세련됨</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">브라운 톤 면접 정장</div>
+                <p>브라운 컬러로 차분하면서도 감각적인 면접 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 면접룩 추가 3 : 베이지 정장 -->
+            <article class="situation-card" data-type="interview"
+                     data-img="images/interview6.png"
+                     data-desc="네이비 셋업과 다크 이너 조합으로 차분하고 지적인 분위기를 강조한 모던룩이에요. 어두운 컬러감을 중심으로 단단한 인상을 줘요."
+                data-style="톤다운 네이비는 블랙보다 부드럽고, 차분하면서도 포멀한 인상을 주는 컬러예요."
+                data-reco ="셔츠를 화이트로 변경하면 밝고 단정한 오피스룩이 되고, 브라운 벨트로 포인트를 줄 수도 있어요.">
+                <div class="situation-thumb">
+                    <img src="images/interview6.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">면접</span>
+                    <span class="tag">호감형</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">남색·브라운 세미 포멀 면접룩</div>
+                <p>차분한 남색 자켓과 따뜻한 브라운 셔츠로 인상을 주는 면접룩.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+
+
+            <!-- 3 -->
+            <article class="situation-card" data-type="date"
+                     data-img="images/date1.png"
+                     data-desc="롱코트와 머플러로 보온성과 스타일을 동시에 잡은 겨울 세미포멀룩이에요. 아이보리 팬츠로 묵직함을 덜고 균형 잡힌 실루엣을 만들었어요"
+                data-style="코트 중심의 톤다운 컬러 구성에 머플러가 시선을 모아주며 겨울 감성을 강조하는 스타일이에요."
+                data-reco ="머플러 컬러를 바꾸면 분위기가 크게 달라지고, 가죽 장갑으로 포멀함을 더할 수 있어요.">
+                <div class="situation-thumb">
+                    <img src="images/date1.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">캐주얼</span>
+                    <span class="tag">따뜻한 무드</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">겨울 감성 데이트룩</div>
+                <p>코트와 니트 조합으로 부드러운 느낌의 데이트 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+            <!-- ✅ 데이트룩 2 -->
+            <article class="situation-card" data-type="date"
+                     data-img="images/date2.png"
+                     data-desc="레드 니트로 강렬한 포인트를 준 데일리 캐주얼 스타일이에요. 블랙 슬랙스로 톤을 잡아 깔끔하게 균형을 맞췄어요."
+                data-style="비드 컬러 니트가 중심이 되는 룩으로, 나머지 아이템을 모노톤으로 구성해 안정적인 스타일을 만들었어요."
+                data-reco ="화이트 스니커즈와 매치하면 산뜻하고, 아우터를 그레이로 선택하면 컬러 밸런스가 좋아요.">
+                <div class="situation-thumb">
+                    <img src="images/date2.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">데이트</span>
+                    <span class="tag">호감형</span>
+                    <span class="tag">레드</span>
+                </div>
+                <div class="situation-title">레드 니트 데이트룩</div>
+                <p>과하지 않으면서도 호감도 높은 깔끔 캐주얼 데이트 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+            <!-- ✅ 데이트룩 3 -->
+            <article class="situation-card" data-type="date"
+                     data-img="images/date3.png"
+                     data-desc="브라운 가디건과 크림 와이드 팬츠 조합으로 자연스러운 뉴트럴 무드를 만든 데일리룩이에요. 밝은 이너와 캔버스백으로 가벼운 분위기가 더해졌어요."
+                data-style="부드러운 뉴트럴 톤 배색이 전체적으로 안정감을 주며, 가디건을 통해 포근한 분위기를 강조한 스타일이에요."
+                data-reco ="신발을 로퍼로 바꾸면 세미포멀 느낌이 나고, 스카프를 더하면 계절감을 살릴 수 있어요.">
+                <div class="situation-thumb">
+                    <img src="images/date3.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">데이트</span>
+                    <span class="tag">캐주얼</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">아이보리 셔츠 데이트룩</div>
+                <p>꾸안꾸 느낌으로 부담 없이 연출하는 데일리 데이트 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 데이트룩 추가 1 : 아이보리 니트 -->
+            <article class="situation-card" data-type="date"
+                     data-img="images/date4.png"
+                     data-desc="그린 체크 셔츠와 베이지 팬츠 조합으로 부드럽고 캐주얼한 데일리룩이에요. 플랫한 배색이라 편안한 분위기가 느껴져요."
+                data-style="체크 패턴이 코디 중심 역할을 하며, 뉴트럴 톤 팬츠로 시각적인 안정감을 더한 스타일이에요."
+                data-reco ="화이트 이너를 레이어드하면 더 깔끔해지고, 스니커즈 컬러를 베이지로 맞추면 톤온톤 무드가 완성돼요.">
+                <div class="situation-thumb">
+                    <img src="images/date4.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">데이트</span>
+                    <span class="tag">부드러움</span>
+                    <span class="tag">그린</span>
+                </div>
+                <div class="situation-title">그린 체크 데이트룩</div>
+                <p>차분하면서도 트렌디한 무드를 살린 그린 체크 데이트 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 데이트룩 추가 2 : 데님 + 가디건 -->
+            <article class="situation-card" data-type="date"
+                     data-img="images/date5.png"
+                     data-desc="네이비 점퍼와 연청 데님 조합으로 깔끔한 심플 캐주얼룩을 완성했어요. 화이트 스니커즈가 밝은 포인트가 돼요."
+                data-style="네이비–화이트–연청의 안정적인 3컬러 구성으로 누구나 소화하기 쉬운 데일리 스타일이에요."
+                data-reco ="백팩 대신 크로스백을 매면 더 가벼운 분위기가 나고, 이너를 그레이로 바꾸면 톤온톤 무드가 돼요.">
+                <div class="situation-thumb">
+                    <img src="images/date5.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">데이트</span>
+                    <span class="tag">캐주얼</span>
+                    <span class="tag">네이비</span>
+                </div>
+                <div class="situation-title">네이비 캐주얼 데이트룩</div>
+                <p>꾸안꾸 느낌으로 자연스러운 매력을 살린 데이트 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 데이트룩 추가 3 : 셔츠 + 슬랙스 -->
+            <article class="situation-card" data-type="date"
+                     data-img="images/date6.png"
+                     data-desc="데님 셋업으로 편안하고 트렌디한 캐주얼룩이에요. 톤이 자연스럽게 맞아 떨어져 깔끔한 셋업 스타일을 보여줘요"
+                     data-style="올데님 스타일은 소재가 통일되기 때문에 실루엣이 전체적으로 정돈되어 보이는 특징이 있어요."
+                     data-reco ="신발을 화이트 스니커즈로 바꾸면 더 산뜻하고, 토트백을 매면 꾸안꾸 느낌이 강화돼요.">
+                <div class="situation-thumb">
+                    <img src="images/date6.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">데이트</span>
+                    <span class="tag">깔끔함</span>
+                    <span class="tag">블루</span>
+                </div>
+                <div class="situation-title">데님 셔츠 캐주얼 데이트룩</div>
+                <p>단정하면서도 호감도가 높은 클래식 데이트 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- 4 -->
+            <article class="situation-card" data-type="office"
+                     data-img="images/office1.png"
+                     data-desc="네이비 수트에 선글라스를 매치한 세련된 클래식 출근 코디."
+                     data-style="네이비 수트와 니트 조합으로 차분하고 프로페셔널한 이미지를 주는 클래식 오피스룩입니다."
+                     data-reco ="악세서리는 최소화해 수트의 정돈된 분위기를 살리는 것이 좋습니다.">
+                <div class="situation-thumb">
+                    <img src="images/office1.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">오피스룩</span>
+                    <span class="tag">깔끔함</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">클래식 네이비 출근 수트룩</div>
+                <p>차분한 니트와 슬랙스를 활용한 깔끔한 오피스룩.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 출근룩 2 -->
+            <article class="situation-card" data-type="office"
+                     data-img="images/office2.png"
+                     data-desc="브라운셔츠로 단정하면서도 편안한 출근 코디. 백팩으로 활동성까지 고려한 스타일."
+                data-style="브라운 재킷이 주는 따뜻한 감성과 편안함으로 자연스럽고 부드러운 분위기를 연출하는 출근 스타일입니다."
+                data-reco ="가죽 벨트와 브라운 로퍼를 매치하면 세련된 통일감을 줄 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/office2.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">출근</span>
+                    <span class="tag">세미캐주얼</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">브라운 감성 출근 재킷룩</div>
+                <p>격식은 지키면서도 편안한 분위기의 출근 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 출근룩 3 -->
+            <article class="situation-card" data-type="office"
+                     data-img="images/office3.png"
+                     data-desc="화이트 셔츠와 다크 슬랙스로 단정함을 살린 기본 출근 코디."
+                data-style="화이트 셔츠와 슬랙스 조합으로 어떤 사무실 환경에서도 자연스럽게 어울리는 가장 베이직한 출근 스타일입니다."
+                data-reco ="시계나 얇은 벨트 같은 미니멀 악세서리로 완성도를 높여보세요.">
+                <div class="situation-thumb">
+                    <img src="images/office3.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">출근</span>
+                    <span class="tag">오피스룩</span>
+                    <span class="tag">화이트</span>
+                </div>
+                <div class="situation-title">화이트 셔츠 깔끔 출근룩</div>
+                <p>어떤 사무실 환경에도 무난하게 잘 어울리는 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 출근룩 1 : 와인 셔츠 -->
+            <article class="situation-card" data-type="office"
+                     data-img="images/office4.png"
+                     data-desc="블랙 이너에 그레이 가디건, 베이지 슬랙스를 매치한 깔끔한 출근 코디."
+                data-style="그레이 가디건으로 따뜻한 톤을 강조해 편안하면서도 단정한 인상을 주는 데일리 출근룩입니다."
+                data-reco ="얇은 머플러나 가벼운 악세서리를 추가하면 세련된 포인트가 됩니다.">
+                <div class="situation-thumb">
+                    <img src="images/office4.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">출근</span>
+                    <span class="tag">포인트룩</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">브라운 가디건 데일리 출근룩</div>
+                <p>격식은 덜어내고 편안함과 단정함을 동시에 살린 데일리 오피스룩.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- ✅ 출근룩 2 : 오프화이트 + 차콜 -->
+            <article class="situation-card" data-type="office"
+                     data-img="images/office5.png"
+                     data-desc="차콜 재킷과 화이트 이너 조합으로 깔끔한 출근 스타일 완성."
+                data-style="차콜 톤의 세미정장 구성으로 차분하고 과하지 않으면서 단정한 분위기를 유지하는 오피스룩입니다."
+                data-reco ="단정하면서도 포멀한 느낌을 위해 광택이 적은 구두를 선택해보세요.">
+                <div class="situation-thumb">
+                    <img src="images/office5.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">출근</span>
+                    <span class="tag">미니멀</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">차콜 세미정장 출근룩</div>
+                <p>너무 딱딱하지 않으면서도 단정한 직장인 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- ✅ 출근룩 3 : 더스티 블루 -->
+            <article class="situation-card" data-type="office"
+                     data-img="images/office6.png"
+                     data-desc="블랙 셋업으로 완성한 깔끔하고 신뢰감 있는 출근 스타일."
+                data-style="블랙 셋업으로 프로페셔널하면서도 모던한 분위기를 강조한 출근 정장 스타일입니다."
+                data-reco ="심플한 실버 악세서리로 포인트를 더하면 세련된 인상이 완성됩니다.">
+                <div class="situation-thumb">
+                    <img src="images/office6.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">출근</span>
+                    <span class="tag">트렌디</span>
+                    <span class="tag">그레이</span>
+                </div>
+                <div class="situation-title">블랙 셋업 출근 정장룩</div>
+                <p>중요한 발표나 외부 미팅에 어울리는 정장 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- 5 -->
+            <article class="situation-card" data-type="travel"
+                     data-img="images/travel1.png"
+                     data-desc="볼캡과 데님 재킷, 그래픽 티셔츠 조합으로 공항에서도 스타일 살아나는 캐주얼 스트릿 여행 코디."
+                data-style="데님 재킷과 캐주얼한 아이템 조합으로 활동성과 스타일을 동시에 잡은 스트릿 여행룩입니다."
+                data-reco ="백팩이나 캡모자를 더하면 여행룩 특유의 실용성과 멋을 함께 살릴 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/travel1.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">여행</span>
+                    <span class="tag">캐주얼</span>
+                    <span class="tag">카키</span>
+                </div>
+                <div class="situation-title">데님 재킷 스트릿 여행룩</div>
+                <p>데님 재킷으로 편안하면서도 스타일리시한 여행룩.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 여행룩 2 -->
+            <article class="situation-card" data-type="travel"
+                     data-img="images/travel2.png"
+                     data-desc="시원한 슬리브리스와 숏팬츠 조합으로 활동성을 살린 여름 여행룩"
+                     data-style="가벼운 슬리브리스와 와이드 팬츠 조합으로 여름 여행에 최적화된 시원하고 실용적인 스타일입니다."
+                     data-reco ="밝은 컬러의 샌들이나 슬리퍼를 매치하면 청량한 여름 느낌을 더할 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/travel2.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">여행</span>
+                    <span class="tag">편안함</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">슬리브리스 썸머 여행 코디</div>
+                <p>더운 날씨에도 쾌적한 휴양지 & 도심 여행 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 여행룩 3 -->
+            <article class="situation-card" data-type="travel"
+                     data-img="images/travel3.png"
+                     data-desc="카키 컬러 티셔츠와 와이드 쇼츠로 편안하면서도 스타일을 살린 여행 코디."
+                     data-style="카키 톤 티셔츠와 데님 조합으로 내추럴하면서도 사진이 잘 나오는 감성 여행룩입니다."
+                     data-reco ="크로스백이나 모자를 더하면 실용성과 스타일을 동시에 챙길 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/travel3.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">여행</span>
+                    <span class="tag">캐주얼</span>
+                    <span class="tag">그린</span>
+                </div>
+                <div class="situation-title">카키 티셔츠 데일리 여행룩</div>
+                <p>편안하면서도 사진이 잘 나오는 감성 여행 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 여행룩 1 : 샌드 베이지 셋업 -->
+            <article class="situation-card" data-type="travel"
+                     data-img="images/travel4.png"
+                     data-desc="샌드 베이지 톤 셋업으로 편안하면서도 감각적인 여행 코디."
+                     data-style="샌드 베이지 톤이 주는 부드럽고 감성적인 분위기의 여행룩입니다."
+                     data-reco ="악세서리를 최소화하면 더 세련된 미니멀 감성을 살릴 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/travel4.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">여행</span>
+                    <span class="tag">내추럴</span>
+                    <span class="tag">화이트</span>
+                </div>
+                <div class="situation-title">샌드 베이지 여행룩</div>
+                <p>샌드 베이지 셋업으로 편안하면서도 감성적인 여행 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- ✅ 여행룩 2 : 올리브 후디 + 데님 -->
+            <article class="situation-card" data-type="travel"
+                     data-img="images/travel5.png"
+                     data-desc="올리브 컬러 후디와 데님 팬츠로 활동적인 여행 코디."
+                data-style="올리브 후디와 데님 조합으로 안정적이면서 편안한 분위기를 주는 캐주얼 여행룩입니다."
+                data-reco ="백팩이나 스니커즈로 활동성을 더하면 여행지 이동에도 적합합니다.">
+                <div class="situation-thumb">
+                    <img src="images/travel5.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">여행</span>
+                    <span class="tag">캐주얼</span>
+                    <span class="tag">블루</span>
+                </div>
+                <div class="situation-title">올리브 캐주얼 여행룩</div>
+                <p>올리브 후디와 데님 조합으로 편안한 여행 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- ✅ 여행룩 3 : 올블랙 스트링 셋업 -->
+            <article class="situation-card" data-type="travel"
+                     data-img="images/travel6.png"
+                     data-desc="올블랙 스트링 셋업으로 시크함과 활동성을 모두 잡은 여행룩."
+                data-style="올블랙 톤으로 세련되고 도시적인 분위기를 강조한 여행룩입니다."
+                data-reco ="슬링백이나 크로스백을 사용하면 실용성과 스타일을 동시에 확보할 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/travel6.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">여행</span>
+                    <span class="tag">시크</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">올블랙 스트링 여행룩</div>
+                <p>올블랙 셋업으로 깔끔하면서도 시크한 여행 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- 6 -->
+            <article class="situation-card" data-type="camping"
+                     data-img="images/camp1.png"
+                     data-desc="활동적인 캠핑에 잘 어울리는 네이비 윈드브레이커와 카고 쇼츠 조합."
+                data-style="네이비 윈드브레이커와 백팩 조합으로 실용성과 경쾌한 아웃도어 무드를 살린 캠핑룩입니다."
+                data-reco ="아웃도어 느낌을 강화하려면 기능성 백팩이나 양말로 포인트를 줄 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/camp1.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">아웃도어</span>
+                    <span class="tag">보온성</span>
+                    <span class="tag">블랙</span>
+                    <span class="tag">화이트</span>
+                </div>
+                <div class="situation-title">네이비 윈드브레이커 캠핑룩</div>
+                <p>백팩과 함께 실용성과 스타일까지 모두 챙긴 아웃도어 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 캠핑룩 2 -->
+            <article class="situation-card" data-type="camping"
+                     data-img="images/camp2.png"
+                     data-desc="가을 캠핑이나 차박에 특히 잘 어울리는 내추럴한 스타일."
+                     data-style="브라운 필드 자켓과 데님 조합으로 클래식하면서 감성적인 아웃도어 분위기를 강조한 캠핑룩입니다."
+                     data-reco ="니트 비니를 추가하면 계절감과 감성을 동시에 강화할 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/camp2.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">캠핑</span>
+                    <span class="tag">실전형</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">브라운 필드 자켓 감성 캠핑룩</div>
+                <p>브라운 필드 자켓과 데님 팬츠로 완성한 클래식 감성 캠핑 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 캠핑룩 3 -->
+            <article class="situation-card" data-type="camping"
+                     data-img="images/camp3.png"
+                     data-desc="브라운 팬츠와의 조합으로 자연 환경과 잘 어울리는 스타일 완성."
+                data-style="카모 패턴 니트로 캠핑 특유의 무드를 살린 포인트 룩입니다."
+                data-reco ="올리브·카키 소품을 더하면 야외 무드를 자연스럽게 강화할 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/camp3.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">캠핑</span>
+                    <span class="tag">아웃도어</span>
+                    <span class="tag">그린</span>
+                </div>
+                <div class="situation-title">카모 니트 포인트 캠핑룩</div>
+                <p>카모 패턴 니트로 캠핑 무드를 살린 포인트 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 캠핑룩 2 : 감성 베이지 캠핑 -->
+            <article class="situation-card" data-type="camping"
+                     data-img="images/camp4.png"
+                     data-desc="옐로우 이너로 포인트를 준 가벼운 캠핑용 캐주얼 룩."
+                     data-style="옐로우 상의와 경량 아우터로 밝고 활동적인 느낌을 준 여름 캠핑 캐주얼룩입니다."
+                     data-reco ="캠핑 소품은 블랙 또는 카키 계열로 통일하면 전체적인 조화가 좋아집니다.">
+                <div class="situation-thumb">
+                    <img src="images/camp4.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">감성캠핑</span>
+                    <span class="tag">캐주얼</span>
+                    <span class="tag">엘로우</span>
+                </div>
+                <div class="situation-title">옐로우 포인트 캐주얼 캠핑룩</div>
+                <p>숏팬츠와 경량 아우터로 여름 캠핑에 최적화된 코디.</p>
+
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- ✅ 캠핑룩 3 : 블랙 아웃도어 캠핑 -->
+            <article class="situation-card" data-type="camping"
+                     data-img="images/camp5.png"
+                     data-desc="베이지 팬츠와 매치해 차분하면서도 아웃도어 감성이 살아나는 스타일."
+                data-style="그린 베스트와 아이보리 이너 조합으로 자연스러우면서 안정감 있는 캠핑룩입니다."
+                data-reco ="버킷햇이나 캔버스 백팩을 더하면 스타일 완성도가 높아집니다.">
+                <div class="situation-thumb">
+                    <img src="images/camp5.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">그린룩</span>
+                    <span class="tag">아웃도어</span>
+                    <span class="tag">그린</span>
+                </div>
+                <div class="situation-title">그린 베스트 레이어드 캠핑룩</div>
+                <p>그린 베스트와 아이보리 이너로 레이어드한 안정감 있는 캠핑 코디.</p>
+
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- ✅ 캠핑룩 4 : NEW B 밀리터리 서바이벌 캠핑 -->
+            <article class="situation-card" data-type="camping"
+                     data-img="images/camp6.png"
+                     data-desc="편안한 그레이 후드 트레이닝 셋업으로 활동성과 휴식감을 동시에 살린 캠핑 코디."
+                     data-style="그레이 셋업으로 이동부터 휴식까지 편안함을 극대화한 실용적인 캠핑 데일리룩입니다."
+                     data-reco ="캡모자나 크로스백을 매치하면 편안함과 실용성을 동시에 챙길 수 있습니다.">
+                <div class="situation-thumb">
+                    <img src="images/camp6.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">캠핑</span>
+                    <span class="tag">편안함</span>
+                    <span class="tag">그레이</span>
+                </div>
+                <div class="situation-title">그레이 트레이닝 셋업 캠핑룩</div>
+                <p>설치·이동·휴식까지 모두 무난하게 어울리는 실용적인 캠핑 데일리룩.</p>
+
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+            <!-- 7 -->
+            <article class="situation-card" data-type="gym"
+                     data-img="images/gym1.png"
+                     data-desc="전체 블랙에 레드 넘버 포인트가 더해져 강한 스트릿 감성을 주는 코디예요. 오버핏 실루엣으로 편안함도 유지돼요."
+                     data-style="블랙 올블랙 조합에 레드 그래픽이 대비감을 주며 시선 집중 포인트 역할을 합니다."
+                     data-reco ="신발을 블랙 대신 레드나 화이트로 바꾸면 더 임팩트 있는 스타일링이 가능해요.">
+                <div class="situation-thumb">
+                    <img src="images/gym1.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">운동복</span>
+                    <span class="tag">기능성</span>
+                    <span class="tag">블랙</span>
+                </div>
+                <div class="situation-title">블랙 스트릿 헬스룩</div>
+                <p>흡한속건 기능 티셔츠와 트레이닝 팬츠로 완성한 실전 헬스장 코디.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 헬스룩 2 -->
+            <article class="situation-card" data-type="gym"
+                     data-img="images/gym2.png"
+                     data-desc="네이비 트랙 수트로 깔끔하고 스포티한 분위기를 연출했어요. 화이트 스니커즈가 전체 톤을 밝히는 역할을 해요."
+                data-style="네이비 톤온톤 조합으로 차분하면서도 활동성이 강조된 스타일입니다."
+                data-reco ="모자를 추가하면 스포츠 느낌이 더 살아나요">
+                <div class="situation-thumb">
+                    <img src="images/gym2.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">헬스</span>
+                    <span class="tag">컴프레션</span>
+                    <span class="tag">블루</span>
+                </div>
+                <div class="situation-title">남색 트레이닝 헬스룩</div>
+                <p>러닝, 웨이트 모두에 잘 어울리는 실용적인 운동복 스타일..</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+            <!-- ✅ 헬스룩 3 -->
+            <article class="situation-card" data-type="gym"
+                     data-img="images/gym3.png"
+                     data-desc="화이트 톤온톤으로 깔끔하게 맞춘 청량한 캐주얼 코디예요. 시원한 그래픽 포인트가 밋밋함을 잡아줘요."
+                     data-style="화이트 상·하의에 네이비 그래픽이 대비를 만들어 캐주얼하면서도 깔끔한 무드를 완성합니다."
+                     data-reco ="모자나 가방을 네이비로 맞추면 컬러 밸런스가 더욱 안정적이에요.">
+                <div class="situation-thumb">
+                    <img src="images/gym3.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">운동복</span>
+                    <span class="tag">유산소</span>
+                    <span class="tag">화이트</span>
+                </div>
+                <div class="situation-title">화이트 베이직 헬스룩</div>
+                <p>가벼운 러닝과 기초 웨이트에 적합한 시원하고 활동적인 스타일.</p>
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+            <!-- ✅ 헬스룩 4 -->
+            <article class="situation-card" data-type="gym"
+                     data-img="images/gym4.png"
+                     data-desc="민소매와 트레이닝 쇼츠로 구성된 깔끔한 운동 코디예요. 상의 로고가 은근히 포인트가 돼요."
+                     data-style="그레이 톤을 중심으로 단순하지만 운동 목적에 충실한 실루엣과 컬러 구성입니다."
+                     data-reco ="아우터로 얇은 바람막이를 걸치면 일상에서도 어색하지 않은 애슬레저룩이 돼요.">
+                <div class="situation-thumb">
+                    <img src="images/gym4.png">
+                </div>
+
+                <div class="situation-tags">
+                    <span class="tag">테크웨어</span>
+                    <span class="tag">스트리트</span>
+                    <span class="tag">그레이</span>
+                </div>
+
+                <div class="situation-title">그레이 슬리브리스 근력 헬스룩</div>
+
+                <p>
+                    상체 운동에 최적화된 파워풀한 헬스 스타일.
+                </p>
+
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+            <!-- ✅ 헬스룩 5 -->
+            <article class="situation-card" data-type="gym"
+                     data-img="images/gym5.png"
+                     data-desc="강렬한 옐로우 저지로 존재감이 확실한 코디예요. 블랙 아이템들과 대비되어 더욱 선명해 보여요."
+                data-style="옐로우·블랙의 강한 대비가 스트릿 무드와 에너제틱한 느낌을 크게 살려줍니다."
+                data-reco ="양말이나 신발 컬러를 옐로우로 맞추면 통일감이 극대화돼요.">
+                <div class="situation-thumb">
+                    <img src="images/gym5.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">스트리트</span>
+                    <span class="tag">컬러포인트</span>
+                    <span class="tag">브라운</span>
+                </div>
+                <div class="situation-title">옐로우 스트릿 트레이닝룩</div>
+                <p>유산소와 머신 운동 모두에 잘 어울리는 캐주얼 트레이닝스타일</p>
+
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+            <!-- ✅ 헬스룩 6 -->
+            <article class="situation-card" data-type="gym"
+                     data-img="images/gym6.png"
+                     data-desc="카키 민소매와 화이트 쇼츠 조합으로 시원하고 깔끔한 여름 코디예요. 미니멀하면서도 남성적인 무드가 느껴져요."
+                     data-style="카키와 화이트의 무채색에 가까운 내추럴 컬러 조합으로 차분한 여름 스타일링을 완성합니다."
+                     data-reco ="선글라스를 더하면 더 트렌디하고 리조트 느낌도 자연스럽게 낼 수 있어요.">
+                <div class="situation-thumb">
+                    <img src="images/gym6.png">
+                </div>
+                <div class="situation-tags">
+                    <span class="tag">스트리트</span>
+                    <span class="tag">간편룩</span>
+                    <span class="tag">카키</span>
+                </div>
+                <div class="situation-title">카키 슬리브리스 헬스룩</div>
+                <p>상체 라인이 잘 드러나는 클래식한 근력 운동 스타일.</p>
+
+                <div class="like-footer closet-like-btn">
+                    <span class="heart">♡</span>
+                    <span class="label">찜하기</span>
+                </div>
+            </article>
+
+
+
+        </section>
+    </main>
+</div>
+
+<div class="modal-bg" id="modal">
+    <div class="modal-close" onclick="closeModal()">×</div>
+    <div class="modal-box">
+        <img id="modalImg" class="modal-img">
+        <div class="modal-desc">
+
+            <!-- ⭐ 추가: 코디 이름 -->
+            <h2 id="modalTitle" style="margin-top:0; font-size:20px; font-weight:900;"></h2>
+
+            <!-- ⭐ 추가: 카테고리 태그 -->
+            <div id="modalTags" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+
+            <p id="modalText"></p>
+
+            <!-- ✅ 여기부터 추가됨 -->
+            <button class="modal-like-btn" id="modalLikeBtn">
+                ♡ 나만의 옷장에 담기
+            </button>
+
+            <p class="modal-guide">
+                ※ 찜한 코디는 ‘나만의 옷장’ 페이지에서 모아볼 수 있어요.
+            </p>
+            <!-- ✅ 여기까지 추가 -->
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function toggleSidebar() {
+        document.body.classList.toggle("clo-sidebar-open");
+    }
+
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const cards = document.querySelectorAll(".situation-card");
+
+    filterBtns.forEach(btn => btn.addEventListener("click", () => {
+        const type = btn.dataset.type;
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        cards.forEach(card => card.style.display =
+            (type === "all" || type === card.dataset.type) ? "" : "none");
+    }));
+
+    const modal = document.getElementById("modal");
+    const modalImg = document.getElementById("modalImg");
+    const modalText = document.getElementById("modalText");
+
+    cards.forEach(card => {
+        card.addEventListener("click", () => {
+            modalImg.src = card.dataset.img;
+
+            modalText.textContent = card.dataset.desc;
+            modal.style.display = "flex";
+
+            // 코디 이름 넣기
+const titleEl = document.getElementById("modalTitle");
+titleEl.textContent = card.querySelector(".situation-title")?.textContent || "";
+
+// 태그 넣기
+const tagEl = document.getElementById("modalTags");
+tagEl.innerHTML = "";
+card.querySelectorAll(".tag").forEach(tag => {
+    const span = document.createElement("span");
+    span.textContent = tag.textContent;
+    span.style.background = "#eef2ff";
+    span.style.padding = "3px 7px";
+    span.style.borderRadius = "999px";
+    span.style.fontSize = "11px";
+    span.style.color = "#3730a3";
+    tagEl.appendChild(span);
+});
+
+        });
+    });
+
+    function closeModal() {
+        modal.style.display = "none";
+    }
+
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+    });
+
+    function refreshAuthUI() {
+        const data = localStorage.getItem("closetoryUser");
+        const loggedInFlag = localStorage.getItem("closetoryLoggedIn") === "true";
+        const user = data ? JSON.parse(data) : null;
+        const isLoggedIn = loggedInFlag && user;
+
+        const outBox = document.getElementById("cloAuthLoggedOut");
+        const inBox = document.getElementById("cloAuthLoggedIn");
+        const nameSpan = document.getElementById("cloUserName");
+
+        if (isLoggedIn) {
+            outBox.style.display = "none";
+            inBox.style.display = "flex";
+            nameSpan.textContent = user.name || user.userId;
+        } else {
+            outBox.style.display = "flex";
+            inBox.style.display = "none";
+        }
+    }
+    refreshAuthUI();
+
+    document.getElementById("cloLogoutBtn")?.addEventListener("click", () => {
+        localStorage.setItem("closetoryLoggedIn", "false");
+        refreshAuthUI();
+    });
+
+    /* ✅ ✅ ✅ 찜하기 기능 */
+    document.querySelectorAll('.closet-like-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+
+            const card = btn.closest('.situation-card');
+            card.classList.toggle('liked');
+
+            const heart = btn.querySelector('.heart');
+            const label = btn.querySelector('.label');
+            const isLiked = card.classList.contains('liked');
+
+            heart.textContent = isLiked ? '❤️' : '♡';
+            label.textContent = isLiked ? '찜됨' : '찜하기';
+        });
+    });
+</script>
+<script>
+    /* ===============================
+       ✅ 모달 찜 → closet.html 저장
+    ================================ */
+
+    const modalLikeBtn = document.getElementById("modalLikeBtn");
+
+    // 현재 모달에 열린 카드 정보
+    let currentModalItem = null;
+
+    // ✅ 카드 클릭 시 currentModalItem 세팅 (기존 card 클릭 리스너와 "같이" 작동)
+    cards.forEach(card => {
+        card.addEventListener("click", () => {
+            currentModalItem = {
+    id: card.dataset.img,
+    title: card.querySelector(".situation-title")?.textContent || "코디",
+    desc: card.dataset.desc,
+    imageUrl: card.dataset.img,
+    tags: [...card.querySelectorAll(".tag")].map(t => t.textContent),
+    style: card.dataset.style || "",
+    recommend: card.dataset.reco || ""
+};
+
+
+            // ✅ 모달 열릴 때 버튼 상태 동기화
+            const favs = loadFavorites();
+            const exist = favs.find(f => f.id === currentModalItem.id);
+            modalLikeBtn.textContent = exist ? "❤ 찜 해제" : "♡ 나만의 옷장에 담기";
+        });
+    });
+
+    // ✅ 찜 버튼 클릭 → 저장 / 해제
+    modalLikeBtn.addEventListener("click", () => {
+        if (!currentModalItem) return;
+
+        let favs = loadFavorites();
+        const exist = favs.find(f => f.id === currentModalItem.id);
+
+        if (exist) {
+            // ✅ 찜 해제
+            favs = favs.filter(f => f.id !== currentModalItem.id);
+            saveFavorites(favs);
+            modalLikeBtn.textContent = "♡ 나만의 옷장에 담기";
+            alert("찜 해제했습니다.");
+        } else {
+            // ✅ 찜 저장 (closet.html용)
+            favs.push({
+                ...currentModalItem,
+                isFavorite: true,
+                createdAt: Date.now()
+            });
+            saveFavorites(favs);
+            modalLikeBtn.textContent = "❤ 찜 해제";
+            alert("나만의 옷장에 담았습니다!");
+        }
+    });
+
+    /* ===============================
+       ✅ 찜 데이터 저장 / 불러오기 공용 함수
+    ================================ */
+
+    function loadFavorites() {
+    return JSON.parse(localStorage.getItem("closetoryFavorites")) || [];
+}
+
+function saveFavorites(list) {
+    localStorage.setItem("closetoryFavorites", JSON.stringify(list));
+}
+
+</script>
+
+<script>
+    /* ============================================
+       💛 상황별 코디 카드에 "찜 상태" 표시 동기화
+       - closetoryFavorites 기준으로 하트/텍스트 업데이트
+       - 카드 하단 '찜하기' 버튼도 localStorage와 연동
+    ============================================ */
+    (function () {
+
+        // 즐겨찾기 기준으로 모든 카드 UI를 맞춰주는 함수
+        function syncSituationCardsFromFavorites() {
+            const favs = loadFavorites();
+            const favIds = new Set(favs.map(f => f.id));
+
+            document.querySelectorAll(".situation-card").forEach(card => {
+                const cardId = card.dataset.img;
+                const btn   = card.querySelector(".closet-like-btn");
+                const heart = btn ? btn.querySelector(".heart") : null;
+                const label = btn ? btn.querySelector(".label") : null;
+
+                if (!btn || !heart || !label) return;
+
+                const isFav = favIds.has(cardId);
+
+                if (isFav) {
+                    card.classList.add("liked");
+                    heart.textContent = "❤️";
+                    label.textContent = "찜 해제";   // ← 여기 문구 마음에 안 들면 '찜됨'으로 바꿔도 됨
+                } else {
+                    card.classList.remove("liked");
+                    heart.textContent = "♡";
+                    label.textContent = "찜하기";
+                }
+            });
+        }
+
+        // 페이지 로드 시 한 번 카드 상태 맞추기
+        syncSituationCardsFromFavorites();
+
+        // 카드 하단 '♡ 찜하기' 버튼 → localStorage에도 반영
+        document.querySelectorAll(".closet-like-btn").forEach(btn => {
+            btn.addEventListener("click", e => {
+                // ↑ 기존 리스너도 그대로 있고, 이 리스너가 "추가"로 더 실행되는 구조
+
+                const card = btn.closest(".situation-card");
+                if (!card) return;
+
+                const cardId    = card.dataset.img;
+                const title     = card.querySelector(".situation-title")?.textContent || "코디";
+                const desc      = card.dataset.desc;
+                const imageUrl  = card.dataset.img;
+                const tags      = [...card.querySelectorAll(".tag")].map(t => t.textContent);
+
+                let favs = loadFavorites();
+                const idx = favs.findIndex(f => f.id === cardId);
+
+                if (idx >= 0) {
+                    // 이미 찜되어 있으면 제거
+                    favs.splice(idx, 1);
+                } else {
+                    // 새로 찜하기
+                    favs.push({
+                        id: cardId,
+                        title,
+                        desc,
+                        imageUrl,
+                        tags,
+                        style: card.dataset.style || "",
+                        recommend: card.dataset.reco || "",
+                        isFavorite: true,
+                        createdAt: Date.now()
+                    });
+                }
+
+                saveFavorites(favs);
+                // localStorage 기준으로 다시 한 번 UI 정리
+                syncSituationCardsFromFavorites();
+            });
+        });
+
+        // 모달 속 찜 버튼을 눌렀을 때도 카드 하단 UI 동기화
+        const modalBtn = document.getElementById("modalLikeBtn");
+        if (modalBtn) {
+            modalBtn.addEventListener("click", () => {
+                // 기존 모달 리스너가 localStorage를 갱신한 뒤에 실행되도록 살짝 늦게 호출
+                setTimeout(syncSituationCardsFromFavorites, 0);
+            });
+        }
+
+    })();
+
+        // ============================================
+    // ✅ 상황별 코디 전체를 localStorage에 export
+    //   - calendar.html에서 랜덤 추천할 때 사용
+    //   - 키: closetorySituationItems
+    // ============================================
+   (function exportSituationToStorage() {
+    try {
+        const items = [];
+        document.querySelectorAll(".situation-card").forEach(card => {
+            const id    = card.dataset.img;
+            const type  = card.dataset.type;
+            const img   = card.dataset.img;
+            const desc  = card.dataset.desc || "";
+            const title = (card.querySelector(".situation-title")?.textContent || "").trim();
+            const tags  = Array.from(card.querySelectorAll(".situation-tags .tag"))
+                               .map(el => el.textContent.trim());
+            const style = card.dataset.style || "";
+            const recommend = card.dataset.reco || "";
+
+            items.push({ id, type, img, desc, title, tags, style, recommend });
+        });
+
+        localStorage.setItem("closetorySituationItems", JSON.stringify(items));
+        console.log("상황별 코디", items.length, "개 export 완료");
+    } catch (e) {
+        console.error("상황별 코디 저장 실패", e);
+    }
+})();
+
+
+</script>
+
+</body>
+</html>
